@@ -1,0 +1,30 @@
+[versions]
+activity = "1.13.1"
+agp = "9.5.3"
+appcompat = "1.8.0"
+coreKtx = "1.20.0"
+firebaseBom = "35.3.0"
+fragment = "1.8.9"
+googleServices = "4.6.0"
+huaweiMaps = "6.5.0.301"
+huaweiPush = "6.1.0.300"
+kotlin = "2.5.0"
+material = "1.14.0"
+playServicesMaps = "20.1.0"
+
+[libraries]
+androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+huawei-maps = { module = "com.huawei.hms:maps", version.ref = "huaweiMaps" }
+huawei-push = { module = "com.huawei.hms:push", version.ref = "huaweiPush" }
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
+play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "playServicesMaps" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
