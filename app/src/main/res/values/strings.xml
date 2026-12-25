@@ -1,3 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BuildVariantApp</string>
+    <string name="app_name">Build Variant App</string>
+    <string name="missing_key">Add %1$s to local.properties and build the app again to see the map.</string>
+    <string name="messages">Messages</string>
+    <string name="place">Taksim Square</string>
 </resources>

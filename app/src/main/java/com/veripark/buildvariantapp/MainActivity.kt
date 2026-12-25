@@ -1,67 +1,54 @@
 package com.veripark.buildvariantapp
 
 import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import com.veripark.buildvariantapp.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
-
-    private lateinit var mapHelper: MapHelper
+    private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        val binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
-        if (!hasPermissions(this, *PERMISSIONS)) {
-            askForPermissions()
+        binding.provider.text = Services.mapName
+        val missingKey = Services.missingKey
+        binding.missingKey.isVisible = missingKey != null
+        if (missingKey != null) {
+            binding.missingKey.text = getString(R.string.missing_key, missingKey)
         } else {
-            mapHelper = MapHelper(this)
+            showMap()
         }
 
-        /*FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-
-            // Get new FCM registration token
-            val token = task.result
-            println("token $token")
-        }*/
+        Services.registerForMessages(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && savedInstanceState == null) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
-    private fun askForPermissions() {
-        ActivityCompat.requestPermissions(this, PERMISSIONS, REQUEST_CODE)
-    }
-
-    private fun hasPermissions(context: Context, vararg permissions: String): Boolean {
-        for (permission in permissions) {
-            if (ActivityCompat.checkSelfPermission(
-                    context,
-                    permission
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                return false
+    private fun showMap() {
+        // After a rotation, the fragment is already there.
+        val map = supportFragmentManager.findFragmentById(R.id.map)
+            ?: Services.newMapFragment(this).also {
+                supportFragmentManager.beginTransaction().add(R.id.map, it).commitNow()
             }
-        }
-        return true
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_CODE) {
-            this.recreate()
-        }
-    }
-
-    companion object {
-        private const val REQUEST_CODE = 1903
-        private val PERMISSIONS = arrayOf(
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        )
+        Services.showPlace(map, Place(getString(R.string.place), latitude = 41.0370, longitude = 28.9850))
     }
 }
